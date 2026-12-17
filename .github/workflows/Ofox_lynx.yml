@@ -1,4 +1,4 @@
-name: OrangeFox [OFRP] [lynx]
+name: OrangeFox [OFRP] [Lynx]
 
 on:
   workflow_dispatch:
@@ -169,7 +169,16 @@ jobs:
             LUNCH="twrp_${DEVICE}-ap2a-eng"
         fi
         lunch "$LUNCH" || { echo "::error::lunch $LUNCH failed"; exit 1; }
-        mka vendorbootimage_debug || { echo "::error::mka vendorbootimage_debug failed, check the log above"; exit 1; }
+        # OrangeFox modifies these during the normal build (e.g. turns root/etc into a real dir),
+        # which breaks rsync in a second build. Remove them so they are regenerated.
+        OUT_DIR_DEV="out/target/product/${DEVICE}"
+        rm -rf "${OUT_DIR_DEV:?}/recovery" \
+               "${OUT_DIR_DEV:?}/vendor_ramdisk" \
+               "${OUT_DIR_DEV:?}/debug_ramdisk" \
+               "${OUT_DIR_DEV:?}/vendor_debug_ramdisk" \
+               "${OUT_DIR_DEV:?}/obj/PACKAGING/recovery_intermediates" \
+               "${OUT_DIR_DEV:?}/obj/PACKAGING/vendor_boot_intermediates"
+        mka adbd vendorbootimage_debug || { echo "::error::mka vendorbootimage_debug failed, check the log above"; exit 1; }
         IMG="out/target/product/${DEVICE}/vendor_boot-debug.img"
         if [ ! -f "$IMG" ]; then
             echo "::error::Build finished but $IMG was not produced"
