@@ -1,4 +1,4 @@
-name: OrangeFox [OFRP] [Lynx]
+name: OrangeFox [OFRP] [lynx]
 
 on:
   workflow_dispatch:
@@ -91,25 +91,6 @@ jobs:
         sudo bash setup/android_build_env.sh
       continue-on-error: true
 
-    - name: Notify Telegram — Build Started
-      run: |
-          chmod +x .github/scripts/send_to_telegram.sh
-          .github/scripts/send_to_telegram.sh \
-            "notify" \
-            "${{ github.event.inputs.DEVICE_NAME }}" \
-            "${{ github.event.inputs.MANIFEST_BRANCH }}" \
-            "" \
-            "" \
-            "" \
-            "" \
-            "${{ secrets.TELEGRAM_CHAT_ID }}" \
-            "${{ secrets.TELEGRAM_TOKEN }}" \
-            "${{ github.workflow }}" \
-            "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-            "" \
-            "" \
-            ""
-            
     - name: Set-up Manifest
       if: github.event.inputs.MANIFEST_BRANCH == '11.0' || github.event.inputs.MANIFEST_BRANCH == '12.1' || github.event.inputs.MANIFEST_BRANCH == '14.1' || github.event.inputs.MANIFEST_BRANCH == '16.0'
       run: |
@@ -256,22 +237,3 @@ jobs:
         python3 ldcheck -p system/lib64:vendor/lib64:system/lib:vendor/lib -d ${{ github.event.inputs.LDCHECKPATH }}
         echo "Done checking missing dependencies. Review, and reconfigure your tree."
       continue-on-error: true
-
-    - name: Notify Telegram — Build Done
-      if: success()
-      run: |
-        .github/scripts/send_to_telegram.sh \
-          "release" \
-          "${{ github.event.inputs.DEVICE_NAME }}" \
-          "${{ github.event.inputs.MANIFEST_BRANCH }}" \
-          "${{ env.BUILD_DATE }}" \
-          "${{ env.COMMIT_ID }}" \
-          "${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ github.run_id }}" \
-          "${{ env.CLEAN_DEVICE_TREE }}" \
-          "${{ secrets.TELEGRAM_CHAT_ID }}" \
-          "${{ secrets.TELEGRAM_TOKEN }}" \
-          "${{ github.workflow }}" \
-          "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-          "${{ secrets.GITHUB_TOKEN }}" \
-          "${{ github.repository }}" \
-          "${{ github.run_id }}"
